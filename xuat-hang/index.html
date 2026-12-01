@@ -321,7 +321,8 @@ async function apiGet(action,q){
 }
 async function apiPost(action,payload){
   const b=new URLSearchParams();b.set("action",action);b.set("payload",JSON.stringify(payload));
-  const r=await fetch(API,{method:"POST",body:b,credentials:"omit",redirect:"follow"});return r.json();
+  try{const r=await fetch(API,{method:"POST",body:b,credentials:"omit",redirect:"follow"});return await r.json()}
+  catch(e){const q={};for(const[k,v]of Object.entries(payload))q[k]=v;const u=JSON.stringify(q);if(u.length>5500)throw e;return apiGet(action,q)}
 }
 function docId(o){return o.id}
 function applyBoot(d){
